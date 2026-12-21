@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/black">
 
-    <!-- Full-bleed GPU Camera Viewfinder -->
+    <!-- Crisp High-Res GPU Camera Viewfinder -->
     <android.opengl.GLSurfaceView
         android:id="@+id/glSurfaceView"
         android:layout_width="0dp"
@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Optional 3x3 Rule-of-Thirds Grid -->
+    <!-- 3x3 Rule-of-Thirds Grid -->
     <FrameLayout
         android:id="@+id/gridOverlay"
         android:layout_width="0dp"
@@ -32,7 +32,35 @@
         <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_gravity="bottom" android:layout_marginBottom="260dp" android:background="#44FFFFFF"/>
     </FrameLayout>
 
-    <!-- One UI Yellow Tap-to-Focus Reticle -->
+    <!-- Horizon Leveler Line -->
+    <View
+        android:id="@+id/levelerLine"
+        android:layout_width="88dp"
+        android:layout_height="2dp"
+        android:background="@color/leveler_neutral"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Timer Countdown Overlay -->
+    <TextView
+        android:id="@+id/tvCountdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="3"
+        android:textColor="@color/white"
+        android:textSize="84sp"
+        android:textStyle="bold"
+        android:shadowColor="#99000000"
+        android:shadowRadius="10"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- One UI Tap-to-Focus Reticle -->
     <View
         android:id="@+id/focusRing"
         android:layout_width="68dp"
@@ -54,14 +82,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Minimal Top Bar (One UI Clean Header) -->
+    <!-- One UI 9.5 Top Quick Bar (Flash, Timer, Aspect Ratio, Status Badge) -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="18dp"
+        android:paddingHorizontal="16dp"
         android:paddingTop="38dp"
         android:paddingBottom="10dp"
         app:layout_constraintTop_toTopOf="parent"
@@ -69,13 +97,37 @@
         app:layout_constraintEnd_toEndOf="parent">
 
         <ImageButton
-            android:id="@+id/btnTorch"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:id="@+id/btnFlash"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:background="@drawable/bg_circle_button"
-            android:contentDescription="Torch"
-            android:padding="9dp"
+            android:contentDescription="Flash"
+            android:padding="8dp"
             android:src="@drawable/ic_flash_off" />
+
+        <TextView
+            android:id="@+id/btnTimer"
+            android:layout_width="42dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_circle_button"
+            android:gravity="center"
+            android:text="OFF"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnAspectRatio"
+            android:layout_width="46dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_circle_button"
+            android:gravity="center"
+            android:text="3:4"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
 
@@ -84,66 +136,66 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_dark"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="12dp"
             android:paddingVertical="6dp"
-            android:text="FOGVISOR 65% • OIS"
+            android:text="12MP • FOG 65%"
             android:textColor="@color/oneui_yellow"
             android:textSize="11sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06" />
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- One UI Floating Quick Controls Panel -->
+    <!-- Recording Timer Pill -->
+    <TextView
+        android:id="@+id/tvRecordingTimer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_pill_dark"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="5dp"
+        android:text="● 00:00"
+        android:textColor="@color/oneui_red"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- One UI 9.5 Single-Screen Quick Controls Panel -->
     <LinearLayout
         android:id="@+id/quickControlsPanel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/bg_floating_panel"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="14dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/zoomRow"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Quick Toggle Chips -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="10dp">
 
-            <TextView
-                android:id="@+id/btnSplitToggle"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_pill_dark"
-                android:gravity="center"
-                android:text="SPLIT VIEW"
-                android:textColor="@color/white"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+            <TextView android:id="@+id/btnSplitToggle" android:layout_width="0dp" android:layout_height="34dp"
+                android:layout_weight="1" android:layout_marginEnd="4dp" android:background="@drawable/bg_pill_dark"
+                android:gravity="center" android:text="SPLIT VIEW" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold"/>
 
-            <TextView
-                android:id="@+id/btnGridToggle"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_pill_dark"
-                android:gravity="center"
-                android:text="GRID LINES"
-                android:textColor="@color/white"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+            <TextView android:id="@+id/btnGridToggle" android:layout_width="0dp" android:layout_height="34dp"
+                android:layout_weight="1" android:layout_marginHorizontal="4dp" android:background="@drawable/bg_pill_dark"
+                android:gravity="center" android:text="GRID" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold"/>
+
+            <TextView android:id="@+id/btnLevelToggle" android:layout_width="0dp" android:layout_height="34dp"
+                android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/bg_pill_dark"
+                android:gravity="center" android:text="LEVELER" android:textColor="@color/oneui_yellow" android:textSize="10sp" android:textStyle="bold"/>
         </LinearLayout>
 
-        <!-- Dehaze Slider -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:text="Dehaze Strength" android:textColor="@color/white" android:textSize="12sp"/>
@@ -153,20 +205,18 @@
         <SeekBar android:id="@+id/seekDehaze" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:max="100" android:progress="65" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
 
-        <!-- Shadow Lift Slider -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="Low-Light Shadow Lift" android:textColor="@color/white" android:textSize="12sp"/>
+                android:text="Shadow Lift (Night)" android:textColor="@color/white" android:textSize="12sp"/>
             <TextView android:id="@+id/tvBoostVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="30%" android:textColor="@color/oneui_yellow" android:textSize="12sp" android:textStyle="bold"/>
+                android:text="25%" android:textColor="@color/oneui_yellow" android:textSize="12sp" android:textStyle="bold"/>
         </LinearLayout>
         <SeekBar android:id="@+id/seekBoost" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:max="100" android:progress="30" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
+            android:max="100" android:progress="25" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
 
-        <!-- Exposure EV Slider -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="Exposure (Headlight Control)" android:textColor="@color/white" android:textSize="12sp"/>
+                android:text="Exposure (EV)" android:textColor="@color/white" android:textSize="12sp"/>
             <TextView android:id="@+id/tvEvVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="+0.0 EV" android:textColor="@color/oneui_yellow" android:textSize="12sp" android:textStyle="bold"/>
         </LinearLayout>
@@ -174,12 +224,63 @@
             android:max="100" android:progress="50" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
     </LinearLayout>
 
-    <!-- One UI Zoom Pill Bar + 4-Dot Quick Controls Button -->
+    <!-- Pro Hardware Controls Panel (ISO, Shutter Speed, Manual Focus) -->
+    <LinearLayout
+        android:id="@+id/proControlsPanel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_floating_panel"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/zoomRow"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="PRO MANUAL HARDWARE" android:textColor="@color/oneui_yellow" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnProAuto" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_dark" android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+                android:text="RESET AUTO" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="ISO" android:textColor="@color/white" android:textSize="11sp"/>
+            <TextView android:id="@+id/tvIsoVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="AUTO" android:textColor="@color/oneui_yellow" android:textSize="11sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/seekIso" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:max="100" android:progress="15" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Shutter Speed" android:textColor="@color/white" android:textSize="11sp"/>
+            <TextView android:id="@+id/tvShutterVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="AUTO" android:textColor="@color/oneui_yellow" android:textSize="11sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/seekShutterSpeed" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:max="11" android:progress="6" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Manual Focus" android:textColor="@color/white" android:textSize="11sp"/>
+            <TextView android:id="@+id/tvFocusVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="AF" android:textColor="@color/oneui_yellow" android:textSize="11sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/seekFocus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:max="100" android:progress="0" android:progressTint="@color/oneui_yellow" android:thumbTint="@color/oneui_yellow"/>
+    </LinearLayout>
+
+    <!-- One UI 9.5 Zoom Bar (.6, 1x, 2, 3, 5, 10) + 4-Dot Quick Controls -->
     <LinearLayout
         android:id="@+id/zoomRow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="14dp"
+        android:layout_marginBottom="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         app:layout_constraintBottom_toTopOf="@id/bottomDock"
@@ -192,38 +293,39 @@
             android:background="@drawable/bg_pill_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="6dp">
+            android:paddingHorizontal="5dp">
 
-            <TextView android:id="@+id/btnZoom06" android:layout_width="34dp" android:layout_height="34dp"
-                android:gravity="center" android:text=".6" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold"/>
-            <TextView android:id="@+id/btnZoom1" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp"
-                android:gravity="center" android:text="1x" android:textColor="@color/oneui_yellow" android:textSize="12sp" android:textStyle="bold"/>
-            <TextView android:id="@+id/btnZoom2" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp"
-                android:gravity="center" android:text="2" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold"/>
-            <TextView android:id="@+id/btnZoom3" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp"
-                android:gravity="center" android:text="3" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold"/>
-            <TextView android:id="@+id/btnZoom5" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp"
-                android:gravity="center" android:text="5" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnZoom06" android:layout_width="32dp" android:layout_height="32dp"
+                android:gravity="center" android:text=".6" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnZoom1" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="3dp"
+                android:gravity="center" android:text="1x" android:textColor="@color/oneui_yellow" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnZoom2" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="3dp"
+                android:gravity="center" android:text="2" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnZoom3" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="3dp"
+                android:gravity="center" android:text="3" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnZoom5" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="3dp"
+                android:gravity="center" android:text="5" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/btnZoom10" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="3dp"
+                android:gravity="center" android:text="10" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold"/>
         </LinearLayout>
 
-        <!-- Signature One UI Quick Controls 4-Dot Folder Button -->
         <ImageButton
             android:id="@+id/btnQuickControls"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_circle_button"
             android:contentDescription="Quick Controls"
             android:padding="9dp"
             android:src="@drawable/ic_quick_controls" />
     </LinearLayout>
 
-    <!-- Bottom One UI Dock (Mode Selector + Shutter Row) -->
+    <!-- Bottom One UI Dock -->
     <LinearLayout
         android:id="@+id/bottomDock"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#B3000000"
+        android:background="#B8000000"
         android:orientation="vertical"
         android:paddingTop="12dp"
         android:paddingBottom="34dp"
@@ -231,32 +333,42 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Horizontal Mode Bar -->
-        <LinearLayout
+        <!-- Scrollable Mode Switcher Bar -->
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:layout_marginBottom="18dp">
+            android:scrollbars="none"
+            android:layout_marginBottom="16dp">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-            <TextView android:id="@+id/modeFog" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingHorizontal="14dp" android:paddingVertical="5dp"
-                android:text="FOG" android:textColor="@color/oneui_yellow" android:textSize="12sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/modePhoto" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp" android:paddingVertical="5dp"
+                    android:text="PHOTO" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
 
-            <TextView android:id="@+id/modeNightFog" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingHorizontal="14dp" android:paddingVertical="5dp"
-                android:text="NIGHT FOG" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/modeFog" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp" android:paddingVertical="5dp"
+                    android:text="FOG VISION" android:textColor="@color/oneui_yellow" android:textSize="12sp" android:textStyle="bold"/>
 
-            <TextView android:id="@+id/modeProFog" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingHorizontal="14dp" android:paddingVertical="5dp"
-                android:text="PRO FOG" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/modeNightFog" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp" android:paddingVertical="5dp"
+                    android:text="NIGHT FOG" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
 
-            <TextView android:id="@+id/modeRaw" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingHorizontal="14dp" android:paddingVertical="5dp"
-                android:text="RAW" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
-        </LinearLayout>
+                <TextView android:id="@+id/modeVideo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp" android:paddingVertical="5dp"
+                    android:text="VIDEO" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
 
-        <!-- Shutter Row: Gallery Thumbnail | Shutter | Switch Camera -->
+                <TextView android:id="@+id/modePro" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp" android:paddingVertical="5dp"
+                    android:text="PRO" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Shutter Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -270,7 +382,7 @@
                 android:layout_height="50dp"
                 android:background="@drawable/bg_circle_button"
                 android:clipToOutline="true"
-                android:contentDescription="Gallery Preview"
+                android:contentDescription="Gallery"
                 android:scaleType="centerCrop" />
 
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />

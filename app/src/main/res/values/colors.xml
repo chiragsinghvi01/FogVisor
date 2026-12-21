@@ -3,7 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="oneui_yellow">#FFFFD500</color>
+    <color name="oneui_red">#FFFF3B30</color>
     <color name="text_secondary">#B3FFFFFF</color>
-    <color name="oneui_surface">#CC141414</color>
-    <color name="oneui_pill">#77000000</color>
+    <color name="leveler_neutral">#88FFFFFF</color>
 </resources>

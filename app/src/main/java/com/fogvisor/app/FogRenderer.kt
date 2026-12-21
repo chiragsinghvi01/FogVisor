@@ -1,33 +1,36 @@
 package com.fogvisor.app
 
-import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.opengl.GLES11Ext
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
-import android.view.Surface
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
+import kotlin.math.max
+import kotlin.math.min
 
 class FogRenderer(
-    private val onSurfaceReady: (Surface) -> Unit,
+    private val onSurfaceTextureReady: (SurfaceTexture) -> Unit,
     private val requestRender: () -> Unit
 ) : GLSurfaceView.Renderer {
 
     @Volatile var dehazeStrength: Float = 0.65f
-    @Volatile var lowLightBoost: Float = 0.30f
+    @Volatile var lowLightBoost: Float = 0.25f
+    @Volatile var contrastBoost: Float = 0.15f
     @Volatile var splitScreen: Boolean = false
+    @Volatile var fitInsideViewport: Boolean = false // true for 3:4 letterbox, false for full-bleed center-crop
 
-    @Volatile private var pendingCaptureCallback: ((Bitmap) -> Unit)? = null
+    @Volatile private var cameraWidth: Int = 1920
+    @Volatile private var cameraHeight: Int = 1080
+    @Volatile private var viewportWidth: Int = 1080
+    @Volatile private var viewportHeight: Int = 2340
 
-    private var viewportWidth = 1080
-    private var viewportHeight = 1920
     private var textureId = 0
     private var programId = 0
-    private var surfaceTexture: SurfaceTexture? = null
+    @Volatile private var surfaceTexture: SurfaceTexture? = null
     private val stMatrix = FloatArray(16)
 
     private val vertexData = floatArrayOf(
@@ -43,10 +46,13 @@ class FogRenderer(
         .asFloatBuffer()
         .put(vertexData).apply { position(0) }
 
-    fun captureNextFrame(callback: (Bitmap) -> Unit) {
-        pendingCaptureCallback = callback
+    fun setCameraInputSize(width: Int, height: Int) {
+        cameraWidth = width
+        cameraHeight = height
         requestRender()
     }
+
+    fun getCurrentSurfaceTexture(): SurfaceTexture? = surfaceTexture
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         programId = createProgram(VERTEX_SHADER, FRAGMENT_SHADER)
@@ -76,10 +82,11 @@ class FogRenderer(
             GLES30.GL_CLAMP_TO_EDGE
         )
 
-        surfaceTexture = SurfaceTexture(textureId).apply {
+        val st = SurfaceTexture(textureId).apply {
             setOnFrameAvailableListener { requestRender() }
         }
-        onSurfaceReady(Surface(surfaceTexture))
+        surfaceTexture = st
+        onSurfaceTextureReady(st)
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -93,6 +100,37 @@ class FogRenderer(
         st.updateTexImage()
         st.getTransformMatrix(stMatrix)
 
+        GLES30.glClearColor(0f, 0f, 0f, 1f)
+        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
+
+        // Compute distortion-free aspect ratio scale (portrait display vs rotated camera sensor)
+        val rotCamW = min(cameraWidth, cameraHeight).toFloat()
+        val rotCamH = max(cameraWidth, cameraHeight).toFloat()
+        val camAspect = if (rotCamH > 0f) rotCamW / rotCamH else 0.75f
+        val viewAspect = if (viewportHeight > 0) viewportWidth.toFloat() / viewportHeight.toFloat() else 0.46f
+
+        val scaleX: Float
+        val scaleY: Float
+        if (fitInsideViewport) {
+            // Fit inside (like One UI 3:4 viewfinder with clean black bars)
+            if (camAspect > viewAspect) {
+                scaleX = 1.0f
+                scaleY = viewAspect / camAspect
+            } else {
+                scaleX = camAspect / viewAspect
+                scaleY = 1.0f
+            }
+        } else {
+            // Center-crop (like One UI Full / 9:16 viewfinder)
+            if (camAspect > viewAspect) {
+                scaleX = camAspect / viewAspect
+                scaleY = 1.0f
+            } else {
+                scaleX = 1.0f
+                scaleY = viewAspect / camAspect
+            }
+        }
+
         GLES30.glUseProgram(programId)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId)
@@ -101,8 +139,10 @@ class FogRenderer(
             GLES30.glGetUniformLocation(programId, "uSTMatrix"),
             1, false, stMatrix, 0
         )
+        GLES30.glUniform2f(GLES30.glGetUniformLocation(programId, "uScale"), scaleX, scaleY)
         GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uDehaze"), dehazeStrength)
         GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uBoost"), lowLightBoost)
+        GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uContrast"), contrastBoost)
         GLES30.glUniform1i(
             GLES30.glGetUniformLocation(programId, "uSplit"),
             if (splitScreen) 1 else 0
@@ -119,36 +159,6 @@ class FogRenderer(
         GLES30.glVertexAttribPointer(texLoc, 2, GLES30.GL_FLOAT, false, 16, vertexBuffer)
 
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
-
-        val callback = pendingCaptureCallback
-        if (callback != null) {
-            pendingCaptureCallback = null
-            val bitmap = readPixelsToBitmap(viewportWidth, viewportHeight)
-            callback(bitmap)
-        }
-    }
-
-    private fun readPixelsToBitmap(w: Int, h: Int): Bitmap {
-        val buf = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.nativeOrder())
-        GLES30.glReadPixels(0, 0, w, h, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, buf)
-        val pixels = IntArray(w * h)
-        buf.asIntBuffer().get(pixels)
-
-        // Flip vertically from OpenGL bottom-left origin to Android top-left
-        val flipped = IntArray(w * h)
-        for (y in 0 until h) {
-            val srcOffset = y * w
-            val dstOffset = (h - 1 - y) * w
-            for (x in 0 until w) {
-                val rgba = pixels[srcOffset + x]
-                val r = rgba and 0xFF
-                val g = (rgba ushr 8) and 0xFF
-                val b = (rgba ushr 16) and 0xFF
-                val a = (rgba ushr 24) and 0xFF
-                flipped[dstOffset + x] = (a shl 24) or (r shl 16) or (g shl 8) or b
-            }
-        }
-        return Bitmap.createBitmap(flipped, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun createProgram(vSrc: String, fSrc: String): Int {
@@ -171,10 +181,11 @@ class FogRenderer(
             in vec4 aPosition;
             in vec2 aTexCoord;
             uniform mat4 uSTMatrix;
+            uniform vec2 uScale;
             out vec2 vTexCoord;
             out vec2 vScreenCoord;
             void main() {
-                gl_Position = aPosition;
+                gl_Position = vec4(aPosition.x * uScale.x, aPosition.y * uScale.y, 0.0, 1.0);
                 vScreenCoord = aTexCoord;
                 vTexCoord = (uSTMatrix * vec4(aTexCoord, 0.0, 1.0)).xy;
             }
@@ -183,23 +194,24 @@ class FogRenderer(
         private const val FRAGMENT_SHADER = """
             #version 300 es
             #extension GL_OES_EGL_image_external_essl3 : require
-            precision mediump float;
+            precision highp float;
 
             in vec2 vTexCoord;
             in vec2 vScreenCoord;
             uniform samplerExternalOES sTexture;
             uniform float uDehaze;
             uniform float uBoost;
+            uniform float uContrast;
             uniform int uSplit;
             out vec4 fragColor;
 
             void main() {
                 vec3 orig = texture(sTexture, vTexCoord).rgb;
 
-                // Split-screen comparison (Left = Raw | Right = FogVisor)
+                // Split-screen comparison (Left = Native | Right = FogVisor)
                 if (uSplit == 1) {
-                    if (abs(vScreenCoord.x - 0.5) < 0.0025) {
-                        fragColor = vec4(1.0, 0.835, 0.0, 1.0); // One UI Yellow divider
+                    if (abs(vScreenCoord.x - 0.5) < 0.002) {
+                        fragColor = vec4(1.0, 0.835, 0.0, 1.0);
                         return;
                     }
                     if (vScreenCoord.x < 0.5) {
@@ -208,13 +220,13 @@ class FogRenderer(
                     }
                 }
 
-                if (uDehaze <= 0.01 && uBoost <= 0.01) {
+                if (uDehaze <= 0.01 && uBoost <= 0.01 && uContrast <= 0.01) {
                     fragColor = vec4(orig, 1.0);
                     return;
                 }
 
-                // 1. Local neighborhood average for haze estimation & unsharp mask
-                vec2 px = vec2(0.0025, 0.0025);
+                // Local blur for haze estimation & unsharp mask
+                vec2 px = vec2(0.0018, 0.0018);
                 vec3 blur = (
                     texture(sTexture, vTexCoord + vec2( px.x,  px.y)).rgb +
                     texture(sTexture, vTexCoord + vec2(-px.x,  px.y)).rgb +
@@ -222,24 +234,26 @@ class FogRenderer(
                     texture(sTexture, vTexCoord + vec2(-px.x, -px.y)).rgb
                 ) * 0.25;
 
-                // 2. Dark Channel Prior approximation (strips bright fog veil)
+                // Dark Channel Prior dehazing
                 float darkChannel = min(min(blur.r, blur.g), blur.b);
-                float atmosphericLight = 0.92;
-                float transmission = max(1.0 - (uDehaze * 0.85 * darkChannel / atmosphericLight), 0.22);
-                vec3 dehazed = (orig - atmosphericLight) / transmission + atmosphericLight;
-                dehazed = clamp(dehazed, 0.0, 1.0);
+                float atmosphericLight = 0.93;
+                float transmission = max(1.0 - (uDehaze * 0.84 * darkChannel / atmosphericLight), 0.24);
+                vec3 dehazed = clamp((orig - atmosphericLight) / transmission + atmosphericLight, 0.0, 1.0);
 
-                // 3. Low-light shadow lift (preserves bright headlights)
+                // Low-light shadow lift (protects oncoming headlight highlights)
                 float luma = dot(dehazed, vec3(0.299, 0.587, 0.114));
-                float lift = uBoost * (1.0 - luma) * (1.0 - luma) * 0.58;
+                float lift = uBoost * (1.0 - luma) * (1.0 - luma) * 0.55;
                 vec3 boosted = clamp(dehazed + vec3(lift), 0.0, 1.0);
 
-                // 4. Edge sharpening for lane markings, guardrails, and tail lights
-                vec3 sharpened = clamp(boosted + (orig - blur) * (0.48 * uDehaze), 0.0, 1.0);
+                // Subtle contrast curve
+                vec3 contrasted = clamp((boosted - 0.5) * (1.0 + uContrast * 0.5) + 0.5, 0.0, 1.0);
 
-                // 5. Contrast & saturation recovery
+                // Fine edge sharpening
+                vec3 sharpened = clamp(contrasted + (orig - blur) * (0.45 * uDehaze), 0.0, 1.0);
+
+                // Saturation recovery
                 float finalLuma = dot(sharpened, vec3(0.299, 0.587, 0.114));
-                vec3 finalColor = mix(vec3(finalLuma), sharpened, 1.0 + 0.28 * uDehaze);
+                vec3 finalColor = mix(vec3(finalLuma), sharpened, 1.0 + 0.24 * uDehaze);
 
                 fragColor = vec4(clamp(finalColor, 0.0, 1.0), 1.0);
             }

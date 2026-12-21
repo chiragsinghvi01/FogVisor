@@ -11,8 +11,8 @@ android {
         applicationId = "com.fogvisor.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0-OneUI"
+        versionCode = 2
+        versionName = "2.0-OneUI9.5"
     }
 
     buildTypes {
@@ -40,9 +40,11 @@ dependencies {
     implementation("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+    implementation("androidx.camera:camera-video:$cameraxVersion")
 
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
 }

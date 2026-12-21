@@ -29,5 +29,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FogVisor-S24Ultra-APK
+          name: FogVisor-v2-S24Ultra-APK
           path: app/build/outputs/apk/debug/app-debug.apk
