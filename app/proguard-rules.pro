@@ -1,0 +1,1 @@
+# FogVisor ProGuard rules
